@@ -308,7 +308,7 @@ module ActiveRecord
           table_catalog = scope[:database].present? ? quote(scope[:database]) : "DB_NAME()"
 
           sql = "SELECT #{table_name}"
-          sql += " FROM #{database}INFORMATION_SCHEMA.TABLES WITH (NOLOCK)"
+          sql += " FROM #{database}INFORMATION_SCHEMA.TABLES#{nolock_hint}"
           sql += " WHERE TABLE_CATALOG = #{table_catalog}"
           sql += " AND TABLE_SCHEMA = #{quote(scope[:schema])}"
           sql += " AND TABLE_NAME = #{quote(scope[:name])}" if scope[:name]
@@ -562,11 +562,16 @@ module ActiveRecord
           view_info ? get_table_name(view_info["VIEW_DEFINITION"]) : table_name
         end
 
+        # Table hints are rejected by Azure Synapse and Microsoft Fabric warehouses.
+        def nolock_hint
+          sqlserver_data_warehouse? ? "" : " WITH (NOLOCK)"
+        end
+
         def view_information(table_name)
           @view_information ||= {}
           @view_information[table_name] ||= begin
             identifier = SQLServer::Utils.extract_identifiers(table_name)
-            view_info = select_one "SELECT * FROM INFORMATION_SCHEMA.VIEWS WITH (NOLOCK) WHERE TABLE_NAME = #{quote(identifier.object)}", "SCHEMA"
+            view_info = select_one "SELECT * FROM INFORMATION_SCHEMA.VIEWS#{nolock_hint} WHERE TABLE_NAME = #{quote(identifier.object)}", "SCHEMA"
             if view_info
               view_info = view_info.with_indifferent_access
               if view_info[:VIEW_DEFINITION].blank? || view_info[:VIEW_DEFINITION].length == 4000

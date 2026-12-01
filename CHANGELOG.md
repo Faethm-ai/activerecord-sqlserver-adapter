@@ -1,3 +1,10 @@
+## Unreleased
+
+#### Added
+
+- Pass the `access_token` connection option to TinyTDS for Microsoft Entra ID authentication, defaulting to TDS 7.4 when it is set.
+- Support Microsoft Fabric Warehouse and Azure Synapse dedicated SQL pools, which reject the `WITH (NOLOCK)` table hint in schema queries.
+
 ## v6.1.3.0
 
 [Full changelog](https://github.com/rails-sqlserver/activerecord-sqlserver-adapter/compare/v6.1.2.1...v6.1.3.0)

@@ -76,8 +76,10 @@ module ActiveRecord
             port:          config[:port],
             username:      config[:username],
             password:      config[:password],
+            access_token:  config[:access_token],
             database:      config[:database],
-            tds_version:   config[:tds_version] || "7.3",
+            # Microsoft Entra ID access tokens (federated authentication) need TDS 7.4.
+            tds_version:   config[:tds_version] || (config[:access_token] ? "7.4" : "7.3"),
             appname:       config_appname(config),
             login_timeout: config_login_timeout(config),
             timeout:       config_timeout(config),
@@ -329,6 +331,12 @@ module ActiveRecord
 
       def sqlserver_azure?
         !!(sqlserver_version =~ /Azure/i)
+      end
+
+      # Azure Synapse dedicated SQL pools and Microsoft Fabric Warehouse report
+      # themselves as "Microsoft Azure SQL Data Warehouse" and reject table hints.
+      def sqlserver_data_warehouse?
+        !!(sqlserver_version =~ /Azure SQL Data Warehouse/i)
       end
 
       def database_prefix_remote_server?
