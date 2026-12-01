@@ -4,6 +4,7 @@
 
 - Pass the `access_token` connection option to TinyTDS for Microsoft Entra ID authentication, defaulting to TDS 7.4 when it is set.
 - Support Microsoft Fabric Warehouse and Azure Synapse dedicated SQL pools, which reject the `WITH (NOLOCK)` table hint in schema queries.
+- Read the Azure date format by `@@LANGUAGE` instead of `@@LANGID`, which Fabric Warehouse does not support (as upstream main does).
 
 ## v6.1.3.0
 
